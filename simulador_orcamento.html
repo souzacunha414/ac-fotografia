@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Orçamento — Antonio Carlos Fotografia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f0eb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:1.5rem 1rem}
+.container{max-width:480px;margin:0 auto}
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:0.5px solid #d8d4ce}
+.brand{font-size:11px;letter-spacing:0.14em;color:#9a9a94;text-transform:uppercase;margin-bottom:6px}
+.logo-text{font-size:22px;font-weight:500;color:#1c1c1a;margin-bottom:4px}
+.subtitle{font-size:14px;color:#4a4a46}
+.gold-line{width:40px;height:2px;background:#8b7355;margin:12px auto 0}
+.section{margin-bottom:1.5rem}
+.section-label{font-size:11px;letter-spacing:0.12em;color:#8b7355;text-transform:uppercase;font-weight:600;margin-bottom:10px;padding-left:2px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:white;border:0.5px solid #d8d4ce;border-radius:10px;margin-bottom:7px;gap:10px}
+.item-left{flex:1}
+.item-name{font-size:14px;color:#1c1c1a;font-weight:500}
+.item-price{font-size:12px;color:#9a9a94;margin-top:2px}
+.item-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.qty-btn{width:30px;height:30px;border:0.5px solid #d8d4ce;border-radius:8px;background:#f5f0eb;color:#1c1c1a;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background 0.15s}
+.qty-btn:hover{background:#e8e2da}
+.qty-btn:active{transform:scale(0.95)}
+.qty{font-size:15px;font-weight:500;color:#1c1c1a;min-width:22px;text-align:center}
+.toggle{width:44px;height:24px;border-radius:12px;background:#d8d4ce;border:none;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:#8b7355}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:white;top:3px;left:3px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle.on::after{left:23px}
+.km-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:white;border:0.5px solid #d8d4ce;border-radius:10px;margin-bottom:7px}
+.km-info{flex:1}
+.km-name{font-size:14px;color:#1c1c1a;font-weight:500}
+.km-desc{font-size:12px;color:#9a9a94;margin-top:2px}
+.km-row input{width:72px;padding:6px 8px;font-size:14px;border:0.5px solid #d8d4ce;border-radius:8px;background:#f5f0eb;color:#1c1c1a;text-align:center}
+.km-row input:focus{outline:none;border-color:#8b7355}
+.km-result{font-size:13px;color:#4a4a46;font-weight:500;min-width:60px;text-align:right}
+.total-card{background:white;border:0.5px solid #d8d4ce;border-radius:12px;padding:1.25rem;margin-top:0.5rem}
+.total-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9a9a94;margin-bottom:8px}
+.total-row.main{font-size:20px;font-weight:600;color:#1c1c1a;margin-top:10px;padding-top:10px;border-top:0.5px solid #d8d4ce;margin-bottom:0}
+.total-row.main span:last-child{color:#8b7355}
+.aviso{font-size:11px;color:#9a9a94;margin-top:8px;line-height:1.5}
+.aviso.warn{color:#854F0B;font-weight:500}
+.cta-btn{width:100%;margin-top:1.25rem;padding:16px;background:#8b7355;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;transition:background 0.2s}
+.cta-btn:hover{background:#7a6449}
+.cta-btn:active{transform:scale(0.98)}
+.resumo{margin-top:1rem;padding:1.25rem;background:white;border:0.5px solid #d8d4ce;border-radius:12px;display:none}
+.resumo-title{font-size:14px;font-weight:600;color:#1c1c1a;margin-bottom:10px}
+.resumo-item{font-size:13px;color:#4a4a46;margin-bottom:5px;display:flex;justify-content:space-between}
+.resumo-total{font-size:16px;font-weight:600;color:#1c1c1a;margin-top:12px;padding-top:10px;border-top:0.5px solid #d8d4ce;display:flex;justify-content:space-between}
+.resumo-total span:last-child{color:#8b7355}
+.whats-btn{width:100%;margin-top:12px;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.whats-btn:active{transform:scale(0.98)}
+.empty-msg{text-align:center;font-size:13px;color:#9a9a94;padding:1rem 0}
+.footer{text-align:center;margin-top:2rem;font-size:12px;color:#9a9a94}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <p class="brand">Antonio Carlos</p>
+  <p class="logo-text">Simulador de Orçamento</p>
+  <p class="subtitle">Monte seu pacote e veja o valor em tempo real</p>
+  <div class="gold-line"></div>
+</div>
+
+<div class="section">
+  <p class="section-label">Cobertura</p>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Making of da noiva</div><div class="item-price">R$ 500,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'making-noiva',500)" aria-label="Making of da noiva"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Making of do noivo</div><div class="item-price">R$ 500,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'making-noivo',500)" aria-label="Making of do noivo"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Cerimônia</div><div class="item-price">R$ 1.600,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'cerimonia',1600)" aria-label="Cerimônia"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Recepção / festa</div><div class="item-price">R$ 1.600,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'recepcao',1600)" aria-label="Recepção"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Ensaio pré-wedding</div><div class="item-price">R$ 850,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'preWedding',850)" aria-label="Ensaio pré-wedding"></button></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-label">Adicionais</p>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Hora extra de cobertura</div><div class="item-price">R$ 250,00 / hora</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('hora',-1)">−</button>
+      <span class="qty" id="q-hora">0</span>
+      <button class="qty-btn" onclick="changeQty('hora',1)">+</button>
+    </div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Segundo fotógrafo</div><div class="item-price">R$ 500,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'foto2',500)" aria-label="Segundo fotógrafo"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Terceiro fotógrafo</div><div class="item-price">R$ 500,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'foto3',500)" aria-label="Terceiro fotógrafo"></button></div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Drone</div><div class="item-price">R$ 1.500,00</div></div>
+    <div class="item-right"><button class="toggle" onclick="toggleItem(this,'drone',1500)" aria-label="Drone"></button></div>
+  </div>
+  <div class="km-row">
+    <div class="km-info">
+      <div class="km-name">Deslocamento</div>
+      <div class="km-desc">Grátis até 80km · R$ 1,80/km acima</div>
+    </div>
+    <input type="number" id="km-input" min="0" value="0" placeholder="km" oninput="calcTotal()">
+    <span class="km-result" id="km-val">grátis</span>
+  </div>
+</div>
+
+<div class="section">
+  <p class="section-label">Produtos</p>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Álbum 30x30 cm</div><div class="item-price">R$ 1.400,00 / unid.</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('alb30',-1)">−</button>
+      <span class="qty" id="q-alb30">0</span>
+      <button class="qty-btn" onclick="changeQty('alb30',1)">+</button>
+    </div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Álbum 20x20 cm</div><div class="item-price">R$ 900,00 / unid.</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('alb20',-1)">−</button>
+      <span class="qty" id="q-alb20">0</span>
+      <button class="qty-btn" onclick="changeQty('alb20',1)">+</button>
+    </div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Mini álbum</div><div class="item-price">R$ 700,00 / unid.</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('mini',-1)">−</button>
+      <span class="qty" id="q-mini">0</span>
+      <button class="qty-btn" onclick="changeQty('mini',1)">+</button>
+    </div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Quadro</div><div class="item-price">R$ 380,00 / unid.</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('quadro',-1)">−</button>
+      <span class="qty" id="q-quadro">0</span>
+      <button class="qty-btn" onclick="changeQty('quadro',1)">+</button>
+    </div>
+  </div>
+  <div class="item">
+    <div class="item-left"><div class="item-name">Pen drive personalizado</div><div class="item-price">R$ 80,00 / unid.</div></div>
+    <div class="item-right">
+      <button class="qty-btn" onclick="changeQty('pen',-1)">−</button>
+      <span class="qty" id="q-pen">0</span>
+      <button class="qty-btn" onclick="changeQty('pen',1)">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="total-card">
+  <div class="total-row"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+  <div class="total-row" id="row-km" style="display:none"><span>Deslocamento</span><span id="val-km"></span></div>
+  <div class="total-row" id="row-ajuste" style="display:none"><span>Ajuste valor mínimo</span><span id="val-ajuste" style="color:#854F0B"></span></div>
+  <div class="total-row main"><span>Total</span><span id="total">R$ 0,00</span></div>
+  <p class="aviso warn" id="aviso-min" style="display:none">Valor mínimo de contratação: R$ 3.590,00</p>
+  <p class="aviso">Deslocamento gratuito até 80km · R$ 1,80/km acima disso</p>
+  <p class="aviso">Valores adicionais de deslocamento podem ser tratados à parte</p>
+</div>
+
+<button class="cta-btn" onclick="gerarResumo()">Ver resumo do orçamento</button>
+
+<div class="resumo" id="resumo">
+  <p class="resumo-title">Resumo do seu orçamento</p>
+  <div id="resumo-itens"></div>
+  <button class="whats-btn" onclick="enviarWhats()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Enviar para Antonio Carlos
+  </button>
+</div>
+
+<div class="footer">
+  <p>@fotografia_acarlos · (11) 94138-0865</p>
+  <p style="margin-top:4px">Valores válidos para 2026 e 2027</p>
+</div>
+
+</div>
+<script>
+const state={
+  'making-noiva':0,'making-noivo':0,'cerimonia':0,'recepcao':0,'preWedding':0,
+  'foto2':0,'foto3':0,'drone':0,
+  hora:0,alb30:0,alb20:0,mini:0,quadro:0,pen:0
+};
+const prices={
+  'making-noiva':500,'making-noivo':500,'cerimonia':1600,'recepcao':1600,'preWedding':850,
+  'foto2':500,'foto3':500,'drone':1500,
+  hora:250,alb30:1400,alb20:900,mini:700,quadro:380,pen:80
+};
+const names={
+  'making-noiva':'Making of da noiva','making-noivo':'Making of do noivo',
+  'cerimonia':'Cerimônia','recepcao':'Recepção / festa','preWedding':'Ensaio pré-wedding',
+  'foto2':'Segundo fotógrafo','foto3':'Terceiro fotógrafo','drone':'Drone',
+  hora:'Hora extra',alb30:'Álbum 30x30 cm',alb20:'Álbum 20x20 cm',
+  mini:'Mini álbum',quadro:'Quadro',pen:'Pen drive'
+};
+const MIN=3590;
+function fmt(v){return'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toggleItem(btn,key,price){
+  state[key]=state[key]?0:1;
+  btn.classList.toggle('on',!!state[key]);
+  calcTotal();
+}
+function changeQty(key,d){
+  state[key]=Math.max(0,state[key]+d);
+  document.getElementById('q-'+key).textContent=state[key];
+  calcTotal();
+}
+function calcTotal(){
+  let sub=0;
+  Object.keys(state).forEach(k=>{sub+=state[k]*prices[k];});
+  const km=Math.max(0,parseInt(document.getElementById('km-input').value)||0);
+  const kmExtra=Math.max(0,km-80);
+  const kmVal=Math.round(kmExtra*1.80);
+  document.getElementById('km-val').textContent=fmt(kmVal);
+  document.getElementById('subtotal').textContent=fmt(sub);
+  const rowKm=document.getElementById('row-km');
+  if(kmVal>0){rowKm.style.display='flex';}else{rowKm.style.display='none';}
+  document.getElementById('km-val').textContent=fmt(kmVal);
+  const kmText=document.getElementById('km-val');
+  kmText.textContent=kmVal>0?fmt(kmVal):'grátis';
+  let total=sub+kmVal;
+  const rowAj=document.getElementById('row-ajuste');
+  const avisoMin=document.getElementById('aviso-min');
+  if(sub>0&&total<MIN){
+    const diff=MIN-total;
+    rowAj.style.display='flex';
+    document.getElementById('val-ajuste').textContent='+'+fmt(diff);
+    avisoMin.style.display='block';
+    total=MIN;
+  }else{rowAj.style.display='none';avisoMin.style.display='none';}
+  document.getElementById('total').textContent=fmt(total);
+}
+function gerarResumo(){
+  const km=Math.max(0,parseInt(document.getElementById('km-input').value)||0);
+  const kmExtra=Math.max(0,km-80);
+  const kmVal=Math.round(kmExtra*1.80);
+  let sub=0,linhas=[];
+  Object.keys(state).forEach(k=>{
+    if(state[k]>0){
+      const v=state[k]*prices[k];sub+=v;
+      const qtd=state[k]>1?` x${state[k]}`:'';
+      linhas.push({nome:names[k]+qtd,val:fmt(v),raw:v});
+    }
+  });
+  if(kmVal>0)linhas.push({nome:`Deslocamento (${km}km)`,val:fmt(kmVal),raw:kmVal});
+  let total=sub+kmVal;
+  if(sub>0&&total<MIN)total=MIN;
+  const div=document.getElementById('resumo-itens');
+  if(linhas.length===0){
+    div.innerHTML='<p class="empty-msg">Nenhum item selecionado ainda.</p>';
+  }else{
+    div.innerHTML=linhas.map(l=>`<div class="resumo-item"><span>${l.nome}</span><span>${l.val}</span></div>`).join('');
+    div.innerHTML+=`<div class="resumo-total"><span>Total</span><span>${fmt(total)}</span></div>`;
+  }
+  document.getElementById('resumo').style.display='block';
+  window._resumoLinhas=linhas;
+  window._resumoTotal=total;
+  document.getElementById('resumo').scrollIntoView({behavior:'smooth'});
+}
+function enviarWhats(){
+  const linhas=window._resumoLinhas||[];
+  const total=window._resumoTotal||0;
+  let msg='Olá, Antonio! Montei meu orçamento pelo simulador:\n\n';
+  linhas.forEach(l=>{msg+=`• ${l.nome}: ${l.val}\n`;});
+  msg+=`\n*Total: ${fmt(total)}*\n\nGostaria de mais informações!`;
+  window.open('https://wa.me/5511941380865?text='+encodeURIComponent(msg),'_blank');
+}
+</script>
+</body>
+</html>
